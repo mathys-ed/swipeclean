@@ -1,52 +1,52 @@
 name: Build SwipeClean IPA (Liquid Glass + SideStore)
 
 on:
-push:
-branches: [ main, master ]
-workflow_dispatch:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-build-ipa:
-runs-on: macos-26
+  build-ipa:
+    runs-on: macos-26
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Show Xcode & SDK Version
-    run: |
-      xcodebuild -version
-      xcodebuild -showsdks
+      - name: Show Xcode & SDK Version
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
 
-  - name: Install XcodeGen
-    run: brew install xcodegen
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-  - name: Generate Xcode Project
-    run: xcodegen generate
+      - name: Generate Xcode Project
+        run: xcodegen generate
 
-  - name: Build Unsigned .app (iOS 26 SDK)
-    run: |
-      xcodebuild \
-        -project SwipeClean.xcodeproj \
-        -scheme SwipeClean \
-        -configuration Release \
-        -sdk iphoneos \
-        -derivedDataPath build \
-        CODE_SIGN_IDENTITY="" \
-        CODE_SIGNING_REQUIRED=NO \
-        CODE_SIGNING_ALLOWED=NO \
-        AD_HOC_CODE_SIGNING_ALLOWED=NO
+      - name: Build Unsigned .app (iOS 26 SDK)
+        run: |
+          xcodebuild \
+            -project SwipeClean.xcodeproj \
+            -scheme SwipeClean \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
 
-  - name: Package Unsigned .ipa
-    run: |
-      mkdir -p Payload
-      cp -r build/Build/Products/Release-iphoneos/SwipeClean.app Payload/
-      zip -r SwipeClean.ipa Payload
-      ls -lh SwipeClean.ipa
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/SwipeClean.app Payload/
+          zip -r SwipeClean.ipa Payload
+          ls -lh SwipeClean.ipa
 
-  - name: Upload SwipeClean.ipa Artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: SwipeClean-LiquidGlass-IPA
-      path: SwipeClean.ipa
-      retention-days: 30
+      - name: Upload SwipeClean.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SwipeClean-LiquidGlass-IPA
+          path: SwipeClean.ipa
+          retention-days: 30
